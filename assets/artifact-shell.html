@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<!--
+  learn-anything 产物骨架 v1
+  用法：复制本文件 → 改 <title>、面包屑、<h1>、各 .stage 内容 → 保留 token 与结构。
+  占位符：{{主题}} {{站点}} {{问题号}} {{日期}}
+  不要引入外部字体、CDN、图片链接；所有样式与脚本必须内联在本文件里。
+-->
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark light">
+<meta name="description" content="{{站点}}：{{主题}}。回答 {{问题号}}。">
+<title>{{主题}} · {{站点}}</title>
+<style>
+  :root{
+    --serif:"Songti SC","Noto Serif SC",STSong,Georgia,serif;
+    --sans:"PingFang SC","Noto Sans SC","Microsoft YaHei",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+    --mono:"SFMono-Regular","SF Mono",Menlo,Consolas,monospace;
+    --radius:14px;
+    --ease:cubic-bezier(.2,.7,.2,1);
+  }
+  /* 暗色：分析类产物（地图 / 动画 / 流程图 / 宫殿） */
+  html[data-theme="dark"]{
+    --bg:#070b10; --panel:#0d141b; --text:#eef3f6; --muted:#8b9aa6;
+    --line:rgba(255,255,255,.09); --blue:#58c4dd; --yellow:#f4d345;
+    --red:#ff6b6b; --green:#4ec9a5; --shadow:0 20px 60px rgba(0,0,0,.45);
+    --hl:#f4d345;
+  }
+  /* 纸色：互动类产物（小游戏 / 笔记） */
+  html[data-theme="paper"]{
+    --bg:#f6f0e5; --panel:#fffdf8; --text:#1d2522; --muted:#6f7972;
+    --line:#ded5c6; --blue:#3f7cf6; --yellow:#f2c94c;
+    --red:#ef6351; --green:#1e9a86; --shadow:0 18px 50px rgba(80,60,30,.12);
+    --hl:#8a6414;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0; background:var(--bg); color:var(--text);
+    font-family:var(--sans); font-size:16px; line-height:1.7;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:960px;margin:0 auto;padding:28px 20px 80px}
+  .crumb{
+    display:flex;flex-wrap:wrap;gap:8px;align-items:center;
+    font-size:13px;color:var(--muted);letter-spacing:.02em;margin-bottom:18px
+  }
+  .crumb b{color:var(--text);font-weight:600}
+  .crumb .dot{opacity:.4}
+  header h1{
+    font-family:var(--serif);font-size:clamp(26px,4.4vw,40px);
+    line-height:1.25;margin:0 0 10px;letter-spacing:-.01em
+  }
+  header p.lede{margin:0;color:var(--muted);max-width:62ch}
+  .toolbar{display:flex;gap:10px;flex-wrap:wrap;margin:22px 0 8px}
+  button{
+    font:inherit;font-size:14px;color:var(--text);background:var(--panel);
+    border:1px solid var(--line);border-radius:999px;padding:8px 16px;cursor:pointer;
+    transition:transform .18s var(--ease),border-color .18s,color .18s
+  }
+  button:hover{border-color:var(--blue);color:var(--blue)}
+  button:active{transform:scale(.97)}
+  :where(button,a,[tabindex]):focus-visible{
+    outline:2px solid var(--blue);outline-offset:3px;border-radius:6px
+  }
+  nav.stages{
+    position:sticky;top:0;z-index:5;display:flex;gap:6px;overflow-x:auto;
+    padding:12px 0;margin:18px 0 8px;background:linear-gradient(var(--bg) 72%,transparent);
+    border-bottom:1px solid var(--line)
+  }
+  nav.stages a{
+    flex:0 0 auto;font-size:13px;color:var(--muted);text-decoration:none;
+    padding:6px 12px;border-radius:999px;border:1px solid transparent;white-space:nowrap
+  }
+  nav.stages a[aria-current="true"]{color:var(--text);border-color:var(--line);background:var(--panel)}
+  section.stage{
+    margin:34px 0;padding:26px 24px;border:1px solid var(--line);
+    border-radius:var(--radius);background:var(--panel);box-shadow:var(--shadow)
+  }
+  section.stage h2{
+    font-family:var(--serif);font-size:clamp(20px,2.6vw,26px);margin:0 0 6px
+  }
+  section.stage .tag{
+    display:inline-block;font-size:12px;color:var(--muted);
+    border:1px solid var(--line);border-radius:999px;padding:2px 10px;margin-bottom:14px
+  }
+  .note{
+    border-left:3px solid var(--hl);padding:10px 14px;margin:16px 0;
+    background:color-mix(in srgb,var(--yellow) 8%,transparent);
+    border-radius:0 8px 8px 0;font-size:15px
+  }
+  .note b{color:var(--hl)}
+  code,kbd{font-family:var(--mono);font-size:.9em}
+  kbd{border:1px solid var(--line);border-radius:4px;padding:1px 5px}
+  footer{
+    margin-top:48px;padding-top:18px;border-top:1px solid var(--line);
+    font-size:13px;color:var(--muted);display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between
+  }
+  @media (max-width:600px){
+    .wrap{padding:20px 14px 60px}
+    section.stage{padding:20px 16px}
+  }
+  @media (prefers-reduced-motion:reduce){
+    *,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important;scroll-behavior:auto!important}
+  }
+  @media print{
+    nav.stages,.toolbar{display:none}
+    body{background:#fff;color:#000}
+    section.stage{box-shadow:none;break-inside:avoid}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="crumb">
+    <span>{{主题}}</span><span class="dot">›</span><b>{{站点}}</b>
+    <span class="dot">·</span><span>回答 {{问题号}}</span>
+  </div>
+
+  <header>
+    <h1>{{标题：一句人话，说清这份东西在讲什么}}</h1>
+    <p class="lede">{{副标题：读者看完能带走的那一句话}}</p>
+  </header>
+
+  <div class="toolbar">
+    <button id="theme" type="button" aria-label="切换配色">切换配色</button>
+    <button type="button" onclick="window.print()">打印 / 存 PDF</button>
+  </div>
+
+  <nav class="stages" aria-label="分幕导航">
+    <a href="#s1" aria-current="true">01 · {{幕名}}</a>
+    <a href="#s2">02 · {{幕名}}</a>
+    <a href="#s3">03 · {{幕名}}</a>
+  </nav>
+
+  <main>
+    <section class="stage" id="s1">
+      <span class="tag">01</span>
+      <h2>{{这一幕要建立什么}}</h2>
+      <p>{{正文。每段不超过 6 句。}}</p>
+      <div class="note"><b>这一站回答：</b>{{问题号}} —— {{一句话}}</div>
+    </section>
+
+    <section class="stage" id="s2">
+      <span class="tag">02</span>
+      <h2>{{…}}</h2>
+      <p>{{…}}</p>
+    </section>
+
+    <section class="stage" id="s3">
+      <span class="tag">03</span>
+      <h2>{{…}}</h2>
+      <p>{{…}}</p>
+    </section>
+  </main>
+
+  <footer>
+    <span>生成于 {{日期}} · learn-anything 第 {{站点号}} 站</span>
+    <span>下一步：{{下一站}}</span>
+  </footer>
+</div>
+
+<script>
+(function(){
+  var root=document.documentElement;
+  var btn=document.getElementById('theme');
+  btn.addEventListener('click',function(){
+    root.dataset.theme = root.dataset.theme==='dark' ? 'paper' : 'dark';
+  });
+
+  var links=[].slice.call(document.querySelectorAll('nav.stages a'));
+  var sections=links.map(function(a){return document.querySelector(a.getAttribute('href'))});
+  if('IntersectionObserver' in window){
+    var io=new IntersectionObserver(function(entries){
+      entries.forEach(function(e){
+        if(!e.isIntersecting) return;
+        var i=sections.indexOf(e.target);
+        links.forEach(function(a,j){ a.setAttribute('aria-current', String(i===j)); });
+      });
+    },{rootMargin:'-45% 0px -45% 0px'});
+    sections.forEach(function(s){ if(s) io.observe(s); });
+  }
+  links.forEach(function(a){
+    a.addEventListener('click',function(ev){
+      ev.preventDefault();
+      var el=document.querySelector(a.getAttribute('href'));
+      if(!el) return;
+      el.scrollIntoView({behavior:'smooth',block:'start'});
+      el.setAttribute('tabindex','-1');
+      el.focus({preventScroll:true});
+    });
+  });
+})();
+</script>
+</body>
+</html>

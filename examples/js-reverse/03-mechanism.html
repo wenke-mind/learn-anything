@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="paper">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta name="description" content="三关，亲手把 sign 拆开：雪崩、调用栈、补环境。">
+<title>三关，亲手把 sign 拆开 · 第 3 站 机制</title>
+<style>
+  :root{
+    --serif:"Songti SC","Noto Serif SC",STSong,Georgia,serif;
+    --sans:"PingFang SC","Noto Sans SC","Microsoft YaHei",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+    --mono:"SFMono-Regular","SF Mono",Menlo,Consolas,monospace;
+  }
+  html[data-theme="paper"]{
+    --bg:#f6f0e5; --panel:#fffdf8; --panel2:#fbf6ec; --text:#1d2522; --muted:#6f7972;
+    --line:#ded5c6; --coral:#ef6351; --coral-soft:#ffe3dc; --teal:#1e9a86; --teal-soft:#dff4ee;
+    --blue:#3f7cf6; --blue-soft:#e5edff; --yellow:#f2c94c; --hl:#8a6414;
+    --shadow:0 16px 44px rgba(90,70,40,.10);
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0;background:
+      radial-gradient(900px 500px at 85% -10%, rgba(239,99,81,.07), transparent 62%),
+      radial-gradient(700px 460px at 0% 30%, rgba(30,154,134,.06), transparent 62%),
+      var(--bg);
+    color:var(--text);font-family:var(--sans);font-size:16px;line-height:1.7;-webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:1020px;margin:0 auto;padding:26px 22px 46px}
+  .crumb{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:13px;color:var(--muted);margin-bottom:12px}
+  .crumb b{color:var(--text);font-weight:600}
+  .crumb .sep{opacity:.45}
+  h1{font-family:var(--serif);font-size:clamp(24px,3.4vw,34px);line-height:1.3;margin:0 0 6px;letter-spacing:-.01em}
+  .lede{margin:0 0 18px;color:var(--muted);font-size:15px;max-width:70ch}
+
+  .tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+  .tab{
+    font:inherit;font-size:13.5px;color:var(--muted);background:var(--panel);
+    border:1px solid var(--line);border-radius:999px;padding:7px 16px;cursor:pointer;
+    transition:all .18s;display:flex;align-items:center;gap:7px
+  }
+  .tab[aria-selected="true"]{color:var(--text);border-color:var(--text);background:var(--panel2);box-shadow:var(--shadow)}
+  .tab .n{font-family:var(--mono);font-size:11.5px;opacity:.65}
+  .tab[data-done="1"] .n{color:var(--teal);opacity:1}
+  button:focus-visible,input:focus-visible,label:focus-visible{outline:2px solid var(--blue);outline-offset:3px;border-radius:8px}
+
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);padding:24px 26px;display:none}
+  .card.on{display:block}
+  .card h2{font-family:var(--serif);font-size:21px;margin:0 0 4px}
+  .card .sub{color:var(--muted);font-size:13.5px;margin-bottom:18px}
+
+  .io{display:grid;grid-template-columns:1fr;gap:12px}
+  .fieldlabel{font-size:11.5px;color:var(--muted);letter-spacing:.1em;margin-bottom:5px}
+  .code{
+    font-family:var(--mono);font-size:14px;background:var(--panel2);border:1px solid var(--line);
+    border-radius:10px;padding:12px 14px;overflow-x:auto;white-space:nowrap
+  }
+  .out{display:flex;gap:10px;font-family:var(--mono);font-size:16px;letter-spacing:.04em;flex-wrap:wrap}
+  .out span.g{display:inline-flex;padding:8px 10px;background:var(--panel2);border:1px solid var(--line);border-radius:8px}
+  .out i{font-style:normal;transition:color .2s,background .2s}
+  .out i.chg{color:var(--coral);background:var(--coral-soft);border-radius:3px}
+
+  .acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+  .act{
+    font:inherit;font-size:13px;background:var(--panel2);border:1px solid var(--line);
+    border-radius:999px;padding:7px 14px;cursor:pointer;color:var(--text);transition:all .18s
+  }
+  .act:hover{border-color:var(--blue);color:var(--blue)}
+  .act.primary{background:var(--text);color:var(--panel);border-color:var(--text)}
+  .act.primary:hover{opacity:.86;color:var(--panel)}
+
+  .stat{margin-top:14px;font-size:14px;color:var(--muted)}
+  .stat b{color:var(--coral);font-family:var(--mono)}
+
+  .frame{
+    display:flex;align-items:center;gap:12px;width:100%;text-align:left;font:inherit;
+    background:var(--panel2);border:1px solid var(--line);border-radius:10px;
+    padding:10px 14px;margin-bottom:7px;cursor:pointer;transition:all .15s;color:var(--text)
+  }
+  .frame:hover{border-color:var(--blue)}
+  .frame .idx{font-family:var(--mono);font-size:11.5px;color:var(--muted);min-width:18px}
+  .frame .fn{font-family:var(--mono);font-size:13.5px}
+  .frame .loc{font-family:var(--mono);font-size:11.5px;color:var(--muted);margin-left:auto}
+  .frame.ok{border-color:var(--teal);background:var(--teal-soft)}
+  .frame.no{border-color:var(--coral);background:var(--coral-soft)}
+  .verdict{margin-top:10px;font-size:14px;min-height:44px}
+  .verdict.ok{color:var(--teal)}
+  .verdict.no{color:var(--coral)}
+
+  .env{display:grid;grid-template-columns:1fr 250px;gap:16px}
+  @media (max-width:760px){.env{grid-template-columns:1fr}}
+  .term{
+    font-family:var(--mono);font-size:13px;background:#1d2522;color:#e7efe9;border-radius:12px;
+    padding:16px 18px;line-height:1.8;min-height:190px;overflow-x:auto
+  }
+  .term .k{color:#8fb6a7}
+  .term .err{color:#ff9b8a}
+  .term .ok{color:#7fd6c4}
+  .checks label{
+    display:flex;align-items:center;gap:9px;font-family:var(--mono);font-size:13px;
+    padding:8px 10px;border:1px solid var(--line);border-radius:9px;margin-bottom:7px;cursor:pointer;background:var(--panel2)
+  }
+  .checks input{accent-color:var(--teal);width:15px;height:15px}
+  .checks .req{font-size:10.5px;color:var(--muted);margin-left:auto;letter-spacing:.06em}
+
+  .gate{
+    margin-top:18px;border-top:1px dashed var(--line);padding-top:14px;
+    font-size:13.5px;color:var(--muted);display:flex;gap:10px;flex-wrap:wrap
+  }
+  .gate b{color:var(--hl)}
+  .badge{display:inline-block;font-size:11.5px;letter-spacing:.08em;color:var(--teal);
+    border:1px solid rgba(30,154,134,.35);border-radius:999px;padding:2px 10px;background:var(--teal-soft)}
+  footer{margin-top:22px;padding-top:14px;border-top:1px solid var(--line);font-size:12.5px;color:var(--muted);display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+  @media (prefers-reduced-motion:reduce){*{transition-duration:.001ms!important;animation-duration:.001ms!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="crumb">
+    <span>爬虫 JS 逆向</span><span class="sep">›</span><b>第 3 站 · 机制</b>
+    <span class="sep">·</span><span>回答 Q3 / Q4</span>
+  </div>
+  <h1>三关，亲手把 sign 拆开</h1>
+  <p class="lede">不读代码，只拨开关。三关分别对应：它为什么改不动、它在哪一层、它为什么离不开浏览器。</p>
+
+  <div class="tabs" role="tablist" aria-label="三关">
+    <button class="tab" role="tab" data-i="0" aria-selected="true"><span class="n">01</span>雪崩</button>
+    <button class="tab" role="tab" data-i="1" aria-selected="false"><span class="n">02</span>找那一层</button>
+    <button class="tab" role="tab" data-i="2" aria-selected="false"><span class="n">03</span>补环境</button>
+  </div>
+
+  <section class="card on" data-card="0">
+    <h2>第 1 关 · 改一个字符，看它变多少</h2>
+    <div class="sub">下面这串 32 位十六进制，就是 sign。你每改一次输入，红色的位置就是变了的。</div>
+
+    <div class="io">
+      <div>
+        <div class="fieldlabel">输入（参数串）</div>
+        <div class="code" id="in">page=1&amp;size=20&amp;ts=1764</div>
+      </div>
+      <div>
+        <div class="fieldlabel">输出（sign）</div>
+        <div class="out" id="out"></div>
+      </div>
+    </div>
+
+    <div class="acts">
+      <button class="act" data-op="page">page +1</button>
+      <button class="act" data-op="ts">ts +1</button>
+      <button class="act" data-op="space">末尾加一个空格</button>
+      <button class="act primary" data-op="reset">恢复基准</button>
+    </div>
+
+    <div class="stat" id="stat">与基准相比，32 位里变了 <b>0</b> 位 —— 也就是完全一样。</div>
+
+    <div class="gate"><span>本关在练：</span><b>雪崩效应</b><span>——输入变一点，输出变一片。看见这个，你就知道"用眼睛找规律"这条路不通。</span></div>
+  </section>
+
+  <section class="card" data-card="1">
+    <h2>第 2 关 · 从调用栈里挑出真正的那一层</h2>
+    <div class="sub">断点停在发请求的位置时，栈长这样。点你认为"算出 sign 的那一层"。</div>
+
+    <div id="frames"></div>
+    <div class="verdict" id="verdict">选一层，我会告诉你对不对。</div>
+
+    <div class="gate"><span>本关在练：</span><b>回溯</b><span>——栈底是"发请求的人"，栈顶是"最外层调用"，加密函数往往夹在中间，而且名字被混淆成两个字。</span></div>
+  </section>
+
+  <section class="card" data-card="2">
+    <h2>第 3 关 · 让它离开浏览器也能跑</h2>
+    <div class="sub">算法已经抄好了，但它在 Node 里报错。右边勾选你要"补"的东西，然后运行。</div>
+
+    <div class="env">
+      <div class="term" id="term"><span class="k">$</span> node sign.js<br><span class="err">ReferenceError: window is not defined</span><br>　 at chunk-4f2a.js:1:20481</div>
+      <div class="checks" id="checks"></div>
+    </div>
+
+    <div class="acts">
+      <button class="act primary" id="run">运行</button>
+      <button class="act" id="resetEnv">清空勾选</button>
+    </div>
+    <div class="stat" id="envstat">必需对象：0 / 3</div>
+
+    <div class="gate"><span>本关在练：</span><b>环境</b><span>——补到"能跑"只是及格线；补到"行为和浏览器一致"才是复现。</span></div>
+  </section>
+
+  <footer>
+    <span>生成于 2026-11-29 · learn-anything 第 3 站 · 产物 4/9</span>
+    <span>下一步：第 4 站 · 因果</span>
+  </footer>
+</div>
+
+<script>
+(function(){
+  /* ---------- 第 1 关 ---------- */
+  var BASE='page=1&size=20&ts=1764';
+  function fnv(str,seed){
+    var h=seed>>>0;
+    for(var i=0;i<str.length;i++){h^=str.charCodeAt(i);h=(h*16777619)>>>0;}
+    var hx=('0000000'+h.toString(16)).slice(-8);
+    return hx;
+  }
+  function sign(s){
+    return fnv(s,2166136261)+fnv(s,1234567891)+fnv(s+'#k',3245086399)+fnv(s.length+s,3735928559);
+  }
+  var state={page:1,ts:1764,space:false};
+  var baseSign=sign(BASE);
+
+  function renderOut(){
+    var s=BASE;
+    if(state.space) s+=' ';
+    s=s.replace('page=1','page='+state.page).replace('ts=1764','ts='+state.ts);
+    var out=sign(s), wrap=document.getElementById('out');
+    wrap.innerHTML='';
+    var changed=0;
+    for(var g=0;g<4;g++){
+      var box=document.createElement('span'); box.className='g';
+      for(var k=0;k<8;k++){
+        var idx=g*8+k, ch=out[idx], same=ch===baseSign[idx];
+        if(!same) changed++;
+        var i=document.createElement('i');
+        i.textContent=ch; if(!same) i.className='chg';
+        box.appendChild(i);
+      }
+      wrap.appendChild(box);
+    }
+    document.getElementById('in').textContent=s;
+    document.getElementById('stat').innerHTML='与基准相比，32 位里变了 <b>'+changed+'</b> 位'+
+      (changed===0?' —— 也就是完全一样。':' —— 平均一次改一个字符，就有约 30 位面目全非。');
+    if(changed>0) markDone(0);
+  }
+  document.querySelectorAll('[data-op]').forEach(function(b){
+    b.addEventListener('click',function(){
+      var op=b.getAttribute('data-op');
+      if(op==='page') state.page=state.page>=9?1:state.page+1;
+      if(op==='ts') state.ts=state.ts+1;
+      if(op==='space') state.space=!state.space;
+      if(op==='reset'){state.page=1;state.ts=1764;state.space=false;}
+      renderOut();
+    });
+  });
+  renderOut();
+
+  /* ---------- 第 2 关 ---------- */
+  var FRAMES=[
+    {fn:'XMLHttpRequest.send',loc:'xhr.js:12',ok:false,hint:'这是"负责发送"的那一层，它拿到的 sign 已经是算好的了。'},
+    {fn:'$.ajax',loc:'jquery.min.js:2:84021',ok:false,hint:'这是请求库，它只负责把参数拼成包。'},
+    {fn:'Object.getList',loc:'app.js:88',ok:false,hint:'这一层是业务代码，它调用加密函数，但自己不实现。'},
+    {fn:'Object.zh',loc:'chunk-4f2a.js:1:20481',ok:true,hint:'对。名字被混淆成两个字，但它的下一行就把返回值赋给了 sign。'},
+    {fn:'Object.m',loc:'chunk-4f2a.js:1:19877',ok:false,hint:'这是它内部调用的第二个小函数，只处理了拼接。'},
+    {fn:'(anonymous)',loc:'chunk-4f2a.js:1:512',ok:false,hint:'这是模块初始化时的一次调用，不是你的请求触发的。'},
+    {fn:'(anonymous)',loc:'chunk-4f2a.js:1:1',ok:false,hint:'这是整个包的最外层，什么都没有。'}
+  ];
+  var fwrap=document.getElementById('frames'), verdict=document.getElementById('verdict');
+  FRAMES.forEach(function(f,i){
+    var b=document.createElement('button'); b.type='button'; b.className='frame';
+    b.innerHTML='<span class="idx">'+(FRAMES.length-i)+'</span><span class="fn">'+f.fn+'</span><span class="loc">'+f.loc+'</span>';
+    b.addEventListener('click',function(){
+      fwrap.querySelectorAll('.frame').forEach(function(x){x.classList.remove('ok','no')});
+      b.classList.add(f.ok?'ok':'no');
+      verdict.className='verdict '+(f.ok?'ok':'no');
+      verdict.textContent=(f.ok?'✓ ':'✗ ')+f.hint;
+      if(f.ok) markDone(1);
+    });
+    fwrap.appendChild(b);
+  });
+
+  /* ---------- 第 3 关 ---------- */
+  var ENVS=[
+    {name:'window',req:true},
+    {name:'navigator',req:true},
+    {name:'setTimeout',req:true},
+    {name:'document',req:false},
+    {name:'localStorage',req:false}
+  ];
+  var cwrap=document.getElementById('checks');
+  ENVS.forEach(function(e){
+    var l=document.createElement('label');
+    l.innerHTML='<input type="checkbox" value="'+e.name+'"><span>'+e.name+'</span><span class="req">'+(e.req?'必需':'可选')+'</span>';
+    cwrap.appendChild(l);
+  });
+  function picked(){
+    return [].slice.call(cwrap.querySelectorAll('input:checked')).map(function(i){return i.value});
+  }
+  cwrap.addEventListener('change',function(){
+    var need=ENVS.filter(function(e){return e.req}).length;
+    var got=picked().filter(function(n){return ENVS.some(function(e){return e.name===n&&e.req})}).length;
+    document.getElementById('envstat').textContent='必需对象：'+got+' / '+need;
+  });
+  document.getElementById('run').addEventListener('click',function(){
+    var p=picked(), term=document.getElementById('term');
+    var missing=ENVS.filter(function(e){return e.req&&p.indexOf(e.name)<0}).map(function(e){return e.name});
+    if(missing.length){
+      term.innerHTML='<span class="k">$</span> node sign.js<br><span class="err">ReferenceError: '+missing[0]+' is not defined</span><br>　 at chunk-4f2a.js:1:20481';
+      document.getElementById('envstat').textContent='还差 '+missing.length+' 个必需对象：'+missing.join('、');
+      return;
+    }
+    term.innerHTML='<span class="k">$</span> node sign.js<br><span class="ok">sign: 8f2a1c4b d90e77a2 3c5f10b8 e4a6c91d</span><br>'+
+      '<span class="ok">与浏览器结果一致 ✓</span><br><br><span class="k">// 但别急着下班：</span><br>'+
+      '能跑 ≠ 行为一致。<br>它读 navigator 时拿到的值，<br>和你补的那个值，一样吗？';
+    document.getElementById('envstat').innerHTML='<span class="badge">三关通关</span> 现在你能解释：为什么"算法对了"仍然跑不通。';
+    markDone(2);
+  });
+  document.getElementById('resetEnv').addEventListener('click',function(){
+    cwrap.querySelectorAll('input').forEach(function(i){i.checked=false});
+    document.getElementById('envstat').textContent='必需对象：0 / 3';
+    document.getElementById('term').innerHTML='<span class="k">$</span> node sign.js<br><span class="err">ReferenceError: window is not defined</span><br>　 at chunk-4f2a.js:1:20481';
+  });
+
+  /* ---------- 标签页与进度 ---------- */
+  var done=[false,false,false];
+  function markDone(i){
+    if(done[i]) return; done[i]=true;
+    var t=document.querySelector('.tab[data-i="'+i+'"]'); if(t) t.setAttribute('data-done','1');
+  }
+  document.querySelectorAll('.tab').forEach(function(t){
+    t.addEventListener('click',function(){
+      var i=+t.getAttribute('data-i');
+      document.querySelectorAll('.tab').forEach(function(x){x.setAttribute('aria-selected',String(x===t))});
+      document.querySelectorAll('.card').forEach(function(c){c.classList.toggle('on',+c.getAttribute('data-card')===i)});
+    });
+  });
+})();
+</script>
+</body>
+</html>

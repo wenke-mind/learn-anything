@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="description" content="2015→2026：JS 逆向这条攻防线是怎么一步步走到今天的。">
+<title>十一年，攻防怎么走到今天 · 第 4 站 因果</title>
+<style>
+  :root{
+    --serif:"Songti SC","Noto Serif SC",STSong,Georgia,serif;
+    --sans:"PingFang SC","Noto Sans SC","Microsoft YaHei",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+    --mono:"SFMono-Regular","SF Mono",Menlo,Consolas,monospace;
+  }
+  html[data-theme="dark"]{
+    --bg:#070b10; --panel:#0d141b; --panel2:#111b25; --text:#eef3f6; --muted:#94a3ae;
+    --line:rgba(255,255,255,.10); --blue:#58c4dd; --yellow:#f4d345;
+    --red:#ff6b6b; --green:#4ec9a5; --violet:#b39dfb;
+    --shadow:0 26px 80px rgba(0,0,0,.55);
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0;background:
+      radial-gradient(1000px 560px at 72% -10%, rgba(37,79,100,.30), transparent 62%),
+      var(--bg);
+    color:var(--text);font-family:var(--sans);font-size:16px;line-height:1.7;-webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:1100px;margin:0 auto;padding:24px 20px 44px}
+  .crumb{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:13px;color:var(--muted);margin-bottom:12px}
+  .crumb b{color:var(--text);font-weight:600}
+  .crumb .sep{opacity:.45}
+  h1{font-family:var(--serif);font-size:clamp(24px,3.4vw,34px);line-height:1.3;margin:0 0 6px}
+  .lede{margin:0 0 14px;color:var(--muted);font-size:15px;max-width:72ch}
+
+  .toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+  button{
+    font:inherit;font-size:13.5px;color:var(--text);background:var(--panel2);
+    border:1px solid var(--line);border-radius:999px;padding:6px 15px;cursor:pointer;transition:all .18s
+  }
+  button:hover{border-color:var(--blue);color:var(--blue)}
+  :where(button,[tabindex]):focus-visible{outline:2px solid var(--blue);outline-offset:3px;border-radius:8px}
+  .hint{font-size:12.5px;color:var(--muted);margin-left:auto}
+
+  .stage{background:var(--panel);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);padding:8px 6px 2px;overflow:hidden}
+  svg{display:block;width:100%;height:auto}
+  .axis{stroke:rgba(255,255,255,.10);stroke-width:1.5}
+  .link{stroke:rgba(255,255,255,.22);stroke-width:1.6;fill:none}
+  .link.on{stroke:var(--blue);stroke-width:2.4}
+  .branch{stroke:var(--violet);stroke-width:1.5;fill:none;stroke-dasharray:5 6;opacity:.75}
+  .node{cursor:pointer}
+  .node circle{fill:var(--panel2);stroke:rgba(255,255,255,.3);stroke-width:1.8;transition:all .2s}
+  .node:hover circle{stroke:var(--blue)}
+  .node .yr{fill:var(--muted);font-size:13px;font-family:var(--mono);text-anchor:middle}
+  .node .tt{fill:var(--text);font-size:14.5px;text-anchor:middle;font-weight:600}
+  .node .sub{fill:var(--muted);font-size:12px;text-anchor:middle}
+  .node[aria-current="true"] circle{fill:rgba(244,211,69,.16);stroke:var(--yellow);stroke-width:2.6}
+  .node[aria-current="true"] .yr{fill:var(--yellow)}
+  .bg-box{fill:var(--panel2);stroke:rgba(255,255,255,.14);stroke-width:1.2}
+  .xl{fill:var(--text);font-size:12.5px}
+  .xs{fill:var(--muted);font-size:11px}
+
+  .card{
+    margin-top:14px;background:var(--panel);border:1px solid var(--line);border-radius:16px;
+    box-shadow:var(--shadow);padding:18px 20px;display:grid;
+    grid-template-columns:repeat(4,1fr);gap:16px
+  }
+  @media (max-width:860px){.card{grid-template-columns:1fr 1fr}}
+  .card dt{font-size:11px;color:var(--muted);letter-spacing:.1em;margin-bottom:4px}
+  .card dd{margin:0 0 14px;font-size:13.5px;line-height:1.65}
+  .card .full{grid-column:1/-1;border-top:1px dashed var(--line);padding-top:12px}
+  .lv{display:inline-block;font-size:11px;border-radius:999px;padding:1px 9px;font-family:var(--mono);margin-right:6px}
+  .lv.a{color:var(--green);border:1px solid rgba(78,201,165,.4);background:rgba(78,201,165,.10)}
+  .lv.c{color:var(--yellow);border:1px solid rgba(244,211,69,.4);background:rgba(244,211,69,.10)}
+  .lv.e{color:var(--muted);border:1px solid var(--line)}
+  footer{margin-top:18px;padding-top:12px;border-top:1px solid var(--line);font-size:12.5px;color:var(--muted);display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+  @media (prefers-reduced-motion:reduce){*{transition-duration:.001ms!important;animation-duration:.001ms!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="crumb">
+    <span>爬虫 JS 逆向</span><span class="sep">›</span><b>第 4 站 · 因果</b>
+    <span class="sep">·</span><span>回答 Q5 / Q4</span>
+  </div>
+  <h1>十一年，攻防怎么走到今天</h1>
+  <p class="lede">每一次加固，都是为了堵死上一轮被打开的那扇门。点节点看它为什么发生、又逼出了什么。</p>
+
+  <div class="toolbar">
+    <button id="play" type="button" aria-pressed="false">播放这条链</button>
+    <button id="reset" type="button">回到起点</button>
+    <span class="hint">金色是当前节点 · 紫色虚线是 2022 年的分叉</span>
+  </div>
+
+  <div class="stage">
+    <svg viewBox="0 116 1060 288" role="group" aria-label="时间线">
+      <defs>
+        <marker id="am" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M0,0 L10,5 L0,10 z" fill="rgba(255,255,255,.35)"></path>
+        </marker>
+        <marker id="amv" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M0,0 L10,5 L0,10 z" fill="#b39dfb"></path>
+        </marker>
+      </defs>
+
+      <line class="axis" x1="40" y1="180" x2="1030" y2="180"/>
+
+      <g id="links"></g>
+      <g id="nodes"></g>
+
+      <g id="branch">
+        <path class="branch" d="M562,197 C562,240 560,286 574,286" marker-end="url(#amv)"/>
+        <rect class="bg-box" x="574" y="248" width="286" height="76" rx="12"/>
+        <text class="xl" x="590" y="276">分叉 · 换一层打</text>
+        <text class="xs" x="590" y="296">不去读 JS 了，去改真实浏览器 / 改 TLS 指纹</text>
+        <text class="xs" x="590" y="312">代表想法：既然算不明白，就让真浏览器替我算</text>
+        <path class="branch" d="M860,286 C900,286 918,240 918,206" marker-end="url(#amv)"/>
+      </g>
+
+      <g>
+        <rect class="bg-box" x="40" y="340" width="330" height="46" rx="10"/>
+        <text class="xs" x="56" y="368" fill="#ff6b6b">仍未解决：补的环境"像不像"真浏览器，怎么验证？</text>
+      </g>
+    </svg>
+  </div>
+
+  <div class="card" id="card"></div>
+
+  <footer>
+    <span>生成于 2026-11-29 · learn-anything 第 4 站 · 产物 5/9</span>
+    <span>下一步：第 5 站 · 人话</span>
+  </footer>
+</div>
+
+<script>
+(function(){
+  var NODES=[
+    {id:'n1',x:88,yr:'2015',tt:'字符串数组',sub:'搜索失效',
+     what:'混淆器把字符串抽成数组，代码里只留下下标。',
+     why:'爬虫开始用"全局搜索关键字"定位加密函数，这是最省事的办法。',
+     then:'逼出了"断点回溯"这一代技术：搜不到，就顺着调用栈追。',
+     lv:'a',lvText:'共识',
+     cf:'如果当年没有混淆，今天大多数人还在用关键字搜索。'},
+    {id:'n2',x:246,yr:'2018',tt:'控制流平坦化',sub:'阅读失效',
+     what:'把 if / for 改写成一个大 switch 循环，执行流变成状态机。',
+     why:'断点回溯普及后，攻方开始"读代码"。',
+     then:'逼出了 AST 还原：先把结构还原成人能读的，再读。',
+     lv:'a',lvText:'共识',
+     cf:'没有它，AST 还原不会成为一门必修课。'},
+    {id:'n3',x:404,yr:'2020',tt:'补环境成主战场',sub:'抄算法失效',
+     what:'加密函数开始大量读取 navigator、document、performance 等宿主对象。',
+     why:'攻方学会了"把函数摘出来跑"，防守方就让"摘出来"跑不了。',
+     then:'攻方从"抄代码"转向"造环境"，难度从读代码变成猜行为。',
+     lv:'a',lvText:'共识',
+     cf:'没有这一步，"会不会补环境"还不会成为分水岭。'},
+    {id:'n4',x:562,yr:'2022',tt:'JSVMP',sub:'读代码失效',
+     what:'自建虚拟机解释执行字节码，加密逻辑不再是可读的 JS。',
+     why:'补环境被攻破后，防守方干脆把逻辑藏进解释器。',
+     then:'攻方第一次出现"读不下去"的墙，于是有了 2022 年的分叉。',
+     lv:'a',lvText:'共识',
+     cf:'分叉点。如果没有 JSVMP，就不会有"换一层打"的路线。'},
+    {id:'n5',x:720,yr:'2024',tt:'风控重心上移',sub:'JS 对了也没用',
+     what:'越来越多站点在网关层就看 TLS / HTTP2 指纹、请求节奏、设备特征。',
+     why:'JS 层再怎么加固，也拦不住"用真浏览器跑"的人。',
+     then:'逆完算法仍然被拦，"只攻 JS"这条路开始失效。',
+     lv:'c',lvText:'有争议',
+     cf:'不同站点差异极大：很多中小站点根本没有这一层。'},
+    {id:'n6',x:918,yr:'2026',tt:'复现整条链路',sub:'算法只是零件',
+     what:'重心从"逆出算法"转向"复现一条可信的请求链路"。',
+     why:'单点算法已不是瓶颈，环境、指纹、节奏才是。',
+     then:'工程方案分化：Node 复现 / 浏览器 RPC / 直接无头浏览器。',
+     lv:'e',lvText:'趋势判断',
+     cf:'这是我的推断，不是行业共识——两年后再看。'}
+  ];
+
+  var NS='http://www.w3.org/2000/svg';
+  function el(t,a){var e=document.createElementNS(NS,t);for(var k in a)e.setAttribute(k,a[k]);return e;}
+
+  var links=document.getElementById('links'), nodes=document.getElementById('nodes');
+  for(var i=0;i<NODES.length-1;i++){
+    var a=NODES[i], b=NODES[i+1];
+    links.appendChild(el('line',{'class':'link',x1:a.x+16,y1:180,x2:b.x-16,y2:180,'marker-end':'url(#am)'}));
+  }
+
+  var nodeEls={};
+  NODES.forEach(function(n,k){
+    var g=el('g',{'class':'node',tabindex:'0',role:'button','aria-label':n.yr+' '+n.tt});
+    g.appendChild(el('circle',{cx:n.x,cy:180,r:15}));
+    var yr=el('text',{'class':'yr',x:n.x,y:158}); yr.textContent=n.yr; g.appendChild(yr);
+    var tt=el('text',{'class':'tt',x:n.x,y:212}); tt.textContent=n.tt; g.appendChild(tt);
+    var sb=el('text',{'class':'sub',x:n.x,y:232}); sb.textContent=n.sub; g.appendChild(sb);
+    nodes.appendChild(g); nodeEls[n.id]=g;
+    g.addEventListener('click',function(){select(k)});
+    g.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();select(k)}});
+  });
+
+  var LV={a:'lv a',c:'lv c',e:'lv e'};
+  function select(k){
+    NODES.forEach(function(n,j){ nodeEls[n.id].setAttribute('aria-current',String(j===k)); });
+    var n=NODES[k];
+    document.getElementById('card').innerHTML=
+      '<div><dt>发生了什么</dt><dd>'+n.what+'</dd></div>'+
+      '<div><dt>为什么发生（被什么逼出来的）</dt><dd>'+n.why+'</dd></div>'+
+      '<div><dt>它又逼出了什么</dt><dd>'+n.then+'</dd></div>'+
+      '<div><dt>可信度</dt><dd><span class="'+LV[n.lv]+'">'+n.lvText+'</span></dd></div>'+
+      '<div class="full"><dt>反事实：如果没有它</dt><dd style="margin:0">'+n.cf+'</dd></div>';
+  }
+  select(3);
+
+  var timer=null, cur=3;
+  var play=document.getElementById('play');
+  play.addEventListener('click',function(){
+    if(timer){ clearInterval(timer); timer=null; play.textContent='播放这条链'; play.setAttribute('aria-pressed','false'); return; }
+    play.textContent='暂停'; play.setAttribute('aria-pressed','true');
+    timer=setInterval(function(){ cur=(cur+1)%NODES.length; select(cur); },2200);
+  });
+  document.getElementById('reset').addEventListener('click',function(){
+    if(timer){clearInterval(timer);timer=null;play.textContent='播放这条链';}
+    cur=0; select(0);
+  });
+})();
+</script>
+</body>
+</html>
