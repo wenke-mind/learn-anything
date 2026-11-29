@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>learn-anything · 把陌生领域学到「能讲、能用、能带走」</title>
-<meta name="description" content="一个 8 站的 Agent Skill：先画知识地形图，再建直觉、摸机制、串因果、落回人话，最后做费曼检验并挑下一扇门。">
+<title>learn-anything · 陌生领域，先找锚点，再画地图</title>
+<meta name="description" content="一个八站式学习 Skill：先找 3 个认知锚点，再画知识地形图；每个新词只用锚点和已定义词解释，不拿术语解释术语。">
 <meta property="og:title" content="learn-anything">
-<meta property="og:description" content="把任何陌生领域，学到「能讲、能用、能带走」。">
+<meta property="og:description" content="陌生领域，先找锚点，再画地图。不拿术语解释术语。">
 <meta property="og:image" content="assets/banner.png">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧭</text></svg>">
@@ -49,7 +49,7 @@
     padding:7px 14px;border-radius:999px;color:var(--text)
   }
   nav .gh:hover{border-color:var(--blue);color:var(--blue)}
-  @media(max-width:720px){nav .links{display:none}}
+  @media(max-width:720px){nav .links{display:none}nav .gh{margin-left:auto}}
 
   /* hero */
   header{position:relative;padding:84px 0 56px;overflow:hidden}
@@ -129,7 +129,8 @@
 
   .term{
     background:#0a1117;border:1px solid var(--line);border-radius:14px;padding:18px 20px;
-    font-family:var(--mono);font-size:13.5px;line-height:1.9;overflow-x:auto
+    font-family:var(--mono);font-size:13.5px;line-height:1.9;overflow-x:auto;
+    white-space:pre-wrap
   }
   .term .c{color:#5f7079}
   .term .k{color:var(--green)}
@@ -158,6 +159,41 @@
     html{scroll-behavior:auto}
     *{transition:none!important;animation:none!important}
   }
+
+  /* contrast */
+  .contrast{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:28px 0 34px}
+  @media(max-width:820px){.contrast{grid-template-columns:1fr}}
+  .contrast .box{border:1px solid var(--line);border-radius:16px;padding:22px 24px;background:var(--panel);color:var(--text)}
+  .contrast .box.bad{border-color:rgba(255,107,107,.4);border-left:3px solid #ff6b6b;background:linear-gradient(180deg,rgba(255,107,107,.08),transparent 60%),var(--panel)}
+  .contrast .box.good{border-color:rgba(78,201,165,.45);border-left:3px solid var(--green);background:linear-gradient(180deg,rgba(78,201,165,.09),transparent 60%),var(--panel)}
+  .contrast .label{display:inline-block;font-size:12px;letter-spacing:.14em;color:var(--muted);margin-bottom:12px}
+  .contrast .box.bad .label{color:#ff8f8f}
+  .contrast .box.good .label{color:var(--green)}
+  .contrast p{margin:0 0 10px;font-size:15.5px;line-height:1.75}
+  .contrast p:last-child{margin-bottom:0}
+  .contrast .loop{font-family:var(--mono);font-size:12.5px;color:var(--muted);border:1px dashed var(--line);border-radius:8px;padding:10px 12px;margin:10px 0 12px}
+  .contrast .note{color:var(--muted);font-size:13px;margin:0}
+
+  /* acts */
+  .acts{display:grid;gap:16px;margin-top:22px}
+  .act{border:1px solid var(--line);border-radius:16px;padding:16px 18px;background:rgba(13,20,27,.55)}
+  .act > h3{margin:0 0 12px;font-size:12.5px;letter-spacing:.16em;color:var(--blue);font-weight:600}
+  .act .grid8{grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}
+  .act .station{padding:14px 16px}
+
+  /* rules */
+  .rules{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:24px}
+  @media(max-width:900px){.rules{grid-template-columns:1fr 1fr}}
+  @media(max-width:560px){.rules{grid-template-columns:1fr}}
+  .rule{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+  .rule b{display:block;font-size:14px;margin-bottom:6px;color:var(--yellow)}
+  .rule span{font-size:13.5px;color:var(--muted);line-height:1.65}
+
+  /* metro groups: 0-1 blue, 2-4 yellow, 5-7 green */
+  .stop:nth-child(1) i,.stop:nth-child(2) i{border-color:var(--blue)}
+  .stop:nth-child(2) i{box-shadow:0 0 0 5px rgba(88,196,221,.12)}
+  .stop:nth-child(3) i,.stop:nth-child(4) i,.stop:nth-child(5) i{border-color:var(--yellow)}
+  .stop:nth-child(6) i,.stop:nth-child(7) i,.stop:nth-child(8) i{border-color:var(--green)}
 </style>
 </head>
 <body>
@@ -170,7 +206,7 @@
       <a href="#stations">八站</a>
       <a href="#demo">产物</a>
       <a href="#start">快速开始</a>
-      <a href="#diff">与原文</a>
+      <a href="#limits">边界</a>
     </div>
     <a class="gh" href="https://github.com/wenke-mind/learn-anything">GitHub ↗</a>
   </div>
@@ -180,10 +216,10 @@
   <div class="wrap">
     <p class="eyebrow">DEEPSEEK HARNESS SKILL · 8 STATIONS · 4 FILES · 0 DEPENDENCIES</p>
     <h1>learn-anything</h1>
-    <p class="lede">把任何陌生领域，学到<b>「能讲、能用、能带走」</b>。</p>
+    <p class="lede">陌生领域，<b>先找锚点，再画地图</b>。</p>
     <p class="sub">
-      一个 8 站的 Skill：先找你的认知锚点，再画知识地形图定位自己；
-      然后建直觉、摸机制、串因果、落回人话，用三道题检验，并亲手挑下一扇门。
+      一个八站式学习 Skill：先找 3 个你真正熟的东西当锚点，再画知识地形图；
+      每个新词只能用锚点和已经解释过的词来定义——不拿术语解释术语。
     </p>
     <div class="cta">
       <a class="btn primary" href="#start">快速开始</a>
@@ -208,12 +244,28 @@
 
 <section id="why">
   <div class="wrap">
-    <h2>收藏了 17 篇教程，还是打不开局面</h2>
-    <p class="kh">不是资料不够。是三个具体的卡点，传统做法在这三处都是空着的：教程假设你知道该学什么，视频假设你会总结，笔记软件假设你会回去看。</p>
+    <h2>不是资料不够，是解释在循环</h2>
+    <p class="kh">你收藏了 17 篇「X 入门」，还是看不进去。真正卡住你的，往往不是内容太难，而是每个词都要先懂另一个词。</p>
+
+    <div class="contrast">
+      <div class="box bad">
+        <span class="label">旧的讲法</span>
+        <p>「净值就是基金资产减去负债，再除以份额。」</p>
+        <div class="loop">净值 → 份额 → 资产 → 负债 → 净值</div>
+        <p class="note">语法通顺，认知是循环。你只是多背了两个词。</p>
+      </div>
+      <div class="box good">
+        <span class="label">新的讲法</span>
+        <p>「你分过蛋糕吗？一整个切 10 块，每块 1/10。」</p>
+        <p>「份额」就是块数，「净值」就是每块值多少钱。</p>
+        <p class="note">定义链落在你熟的东西上，一个都不欠。</p>
+      </div>
+    </div>
+
     <div class="cards">
       <div class="card">
         <h3>提不出问题</h3>
-        <p>“我对 X 完全没概念”——连自己不懂什么都不知道，自然也问不出有价值的问题。</p>
+        <p>「我对 X 完全没概念」——连自己不懂什么都不知道，自然也问不出有价值的问题。</p>
         <div class="fix">→ 第 1 站：知识树长出问题银行 Q1–Q6</div>
       </div>
       <div class="card">
@@ -232,26 +284,48 @@
 
 <section id="stations">
   <div class="wrap">
-    <h2>八站</h2>
-    <p class="kh">一轮只推一站。每站收尾一道关卡，必须你自己用自己的话说；不过关就退回去重讲，不许硬推进。</p>
-    <div class="grid8">
-      <div class="station"><span class="no">00</span><div><h3>立项 · 先写“不学什么”</h3><p>定目的、退出标准、3 个认知锚点，以及明确不学的三件事。没有最后一条，陌生领域会像沼泽。</p></div></div>
-      <div class="station"><span class="no">01</span><div><h3>地形 · 知识地形图</h3><p>递归拆依赖，只画“依赖”一种边，拆到你已有的锚点为止；分 L1/L2/L3 三层，标出“你在这”和最短路径，长出问题银行。</p></div></div>
-      <div class="station"><span class="no">02</span><div><h3>直觉 · 先看清轮廓</h3><p>默认静态分幕；要动画再升级。克制的 2D 演变、分幕字幕、可拖可跳，拒绝 3D 粒子与公式瀑布。</p></div></div>
-      <div class="station"><span class="no">03</span><div><h3>机制 · 亲手拨一次</h3><p>默认一个可拖参数；完整版三关小游戏。拖滑块、点按钮，立刻看到结果变化，答错不惩罚。</p></div></div>
-      <div class="station"><span class="no">04</span><div><h3>因果 · 它怎么走到今天</h3><p>可动时间线，每个节点标可信度，至少留一个分叉点和一条反事实：“没有 A，会不会有 B”。</p></div></div>
-      <div class="station"><span class="no">05</span><div><h3>人话 · 落回人话</h3><p>每句直白、每段不超过 6 句。必须给出 30 秒口头版，以及对你最关心的现实问题的直接回答。</p></div></div>
-      <div class="station"><span class="no">06</span><div><h3>检验 · 关掉导航走一遍</h3><p>预测 / 反例 / 迁移三题，0–2 级判分。错题回填到地图节点——地图从此也是“我的薄弱区”。</p></div></div>
-      <div class="station"><span class="no">07</span><div><h3>出发 · 挑下一扇门</h3><p>记忆宫殿 + 当天 / +1 / +3 / +7 / +30 复习。最后选一扇门，它就是下一轮的第 0 站主题。</p></div></div>
+    <h2>八站，三幕</h2>
+    <p class="kh">不是八份网页，也不是八个必须平均用力的步骤。先定位，再按主题选建模幕，最后收束。</p>
+
+    <div class="acts">
+      <div class="act">
+        <h3>定位 · 0–1</h3>
+        <div class="grid8">
+          <div class="station"><span class="no">00</span><div><h3>立项 · 先找锚点</h3><p>定目的、退出标准、3 个认知锚点，以及明确不学的三件事。没有最后一条，陌生领域会像沼泽。</p></div></div>
+          <div class="station"><span class="no">01</span><div><h3>地形 · 知识地图</h3><p>递归拆依赖，拆到你已有的锚点为止；分 L1/L2/L3，标出「你在这」和最短路径，长出问题银行。</p></div></div>
+        </div>
+      </div>
+
+      <div class="act">
+        <h3>建模 · 2–4</h3>
+        <div class="grid8">
+          <div class="station"><span class="no">02</span><div><h3>直觉 · 先看清轮廓</h3><p>用你的第一个类比做第一幕；默认静态分幕，要动画再升级。拒绝 3D 粒子与公式瀑布。</p></div></div>
+          <div class="station"><span class="no">03</span><div><h3>机制 · 亲手拨一次</h3><p>一个可拖参数，立刻看到结果变化。参数名先用锚点语言，再给术语；答错不惩罚。</p></div></div>
+          <div class="station"><span class="no">04</span><div><h3>因果 · 它怎么走到今天</h3><p>可动时间线，每个节点标可信度，至少留一个分叉点和一条反事实：「没有 A，会不会有 B」。</p></div></div>
+        </div>
+      </div>
+
+      <div class="act">
+        <h3>收束 · 5–7</h3>
+        <div class="grid8">
+          <div class="station"><span class="no">05</span><div><h3>人话 · 写给 P0 的你</h3><p>开头一张读者卡；30 秒口头版只允许出现锚点和已定义词；每段不超过 6 句。</p></div></div>
+          <div class="station"><span class="no">06</span><div><h3>检验 · 关掉导航走一遍</h3><p>预测 / 反例 / 迁移三题，0–2 级判分；目标是「能讲」时，用教回题替代迁移题。</p></div></div>
+          <div class="station"><span class="no">07</span><div><h3>出发 · 挑下一扇门</h3><p>记忆宫殿 + 当天 / +1 / +3 / +7 / +30 复习。房间从你的锚点里长出来，不是通用意象。</p></div></div>
+        </div>
+      </div>
     </div>
+
+    <p class="cap" style="text-align:left;margin-top:20px">
+      默认只留 4 个文件：INDEX、01-map.html、05-notes.md、06-test.md。第 2/3/4/7 站是地图里的幕，要单独分享再拆成 HTML。
+    </p>
   </div>
 </section>
 
 <section id="demo">
   <div class="wrap">
     <h2>它产出什么</h2>
-    <p class="kh">不是聊天记录。默认只产 4 个文件：一张地图、一份笔记、一份检验记录、一个索引。动画、小游戏、时间线、宫殿都是地图里的幕，要单独分享时再拆成 HTML。</p>
-    <div class="shot"><img src="assets/demo.gif" alt="八站产物：知识地图 / 动画 / 小游戏 / 时间线 / 记忆宫殿"></div>
+    <p class="kh">不是聊天记录。默认是 4 个能直接打开、断网也能用的文件；动画、小游戏、时间线、宫殿是地图里的幕，按需再拆。</p>
+    <div class="shot"><img src="assets/demo.gif" alt="知识地图 / 动画 / 小游戏 / 时间线 / 记忆宫殿"></div>
     <p class="cap">完整版五幕：知识地图 → 动画 → 小游戏 → 时间线 → 记忆宫殿（示例主题：爬虫 JS 逆向）</p>
   </div>
 </section>
@@ -265,32 +339,24 @@
 git clone https://github.com/wenke-mind/learn-anything.git
 cp -R learn-anything ~/.dsh/skills/
 
-<span class="c"># 2. 然后新开一个对话，说一句</span>
+<span class="c"># 2. 新开一个对话，说一句</span>
 <span class="k">我想搞懂 X</span></div>
     <p class="cap" style="text-align:left;margin-top:16px">
-      它会先问你三件事：拿来干什么 / 什么底子 / 给多少时间，然后按 S / M / L 三条路线裁剪：
+      它会先问三个锚点问题，再问目的 / 时间，按 S / M / L 三条路线裁剪：
       20 分钟只跑 4 站，默认只留 4 个文件；愿意分几次跑完才走全八站。
     </p>
   </div>
 </section>
 
-<section id="diff">
+<section id="rules">
   <div class="wrap">
-    <h2>和原文五步的差别</h2>
-    <p class="kh">方法原型是「用 5 个提示词快速读懂陌生领域」。它是一条输出驱动的流水线，假设你已经知道自己不懂什么、该问什么——零基础的人做不到这一点。</p>
-    <table>
-      <thead><tr><th>原文</th><th>这里</th><th>性质</th></tr></thead>
-      <tbody>
-        <tr><td>—</td><td><b>第 0 站 立项</b>：先写“不学什么”</td><td class="seq">新增</td></tr>
-        <tr><td>—</td><td><b>第 1 站 地形</b>：知识树 → 问题银行</td><td class="seq">新增 · 地基</td></tr>
-        <tr><td>动画 / 小游戏 / 流程图 / 人话笔记</td><td>第 2–5 站，保留并加约束与验收</td><td>保留</td></tr>
-        <tr><td>—</td><td><b>第 6 站 检验</b>：预测 / 反例 / 迁移</td><td class="seq">新增</td></tr>
-        <tr><td>记忆宫殿</td><td>第 7 站：从“存起来”到“记得住 + 有下一站”</td><td>扩写</td></tr>
-      </tbody>
-    </table>
-    <p class="cap" style="text-align:left;margin-top:18px">
-      三处改写比新增更重要：每件产物认领一个 Q#；加一层事实审计（可信度五级 + 最强反方）；把“归档”换成“复习 + 出发”。
-    </p>
+    <h2>四条硬规则</h2>
+    <div class="rules">
+      <div class="rule"><b>① 先地形后内容</b><span>地图没画完，不生成动画、游戏、笔记。没有地图的内容生产，是把幻觉做成动画。</span></div>
+      <div class="rule"><b>② 关卡由你过</b><span>AI 只出题、判分、给提示，不代答。不过关就换类比、退节点，最多两次。</span></div>
+      <div class="rule"><b>③ 断言有级别</b><span>共识 / 有争议 / 未核实；争论型再加主流假说 / 边缘主张。没出处就标 [未核实]。</span></div>
+      <div class="rule"><b>④ 不拿术语解释术语</b><span>新词只能用锚点和已定义词解释；做不到就标黑盒，不硬编。A 解释 B、B 解释 A 就是循环。</span></div>
+    </div>
   </div>
 </section>
 
@@ -299,11 +365,10 @@ cp -R learn-anything ~/.dsh/skills/
     <h2>它不适合什么</h2>
     <p class="kh">边界说清楚，比吹嘘有用。</p>
     <ul class="limits">
-      <li><b>真的很重。</b>八站全跑要几小时。所以有裁剪表，但知识树在任何路线下都不删。</li>
-      <li><b>树会歪，而且歪得很自信。</b>所以要拿 2–3 份真实课程大纲校准，省掉这步会得到一棵漂亮但错的树。</li>
-      <li><b>它防不了幻觉，只能拦住一部分。</b>AI 生成的东西一旦做成动画，说服力会翻倍——所以每条断言都要标级别。</li>
-      <li><b>它依赖你愿意被为难。</b>关卡答不上来就退回去重讲，这个过程不舒服。</li>
-      <li><b>不适合</b>：只要一个事实答案的；纯执行任务；已经很熟的领域。</li>
+      <li><b>只要一个事实答案。</b>直接问，别启动流程。</li>
+      <li><b>纯执行任务</b>（改代码、写文案、做表）。它不干这个。</li>
+      <li><b>你已经很熟的领域。</b>关卡会显得啰嗦。</li>
+      <li><b>不愿意被为难。</b>答不上来它会退回去重讲；想「感觉学会」的人，用它会更挫败。</li>
     </ul>
   </div>
 </section>
@@ -329,5 +394,6 @@ cp -R learn-anything ~/.dsh/skills/
   });
 })();
 </script>
+
 </body>
 </html>
