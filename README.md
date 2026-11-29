@@ -10,7 +10,8 @@
 </p>
 
 <p align="center">
-  <a href="#这是什么"><b>是什么</b></a> ·
+  🚀 <a href="https://wenke-mind.github.io/learn-anything/"><b>在线预览</b></a> ·
+  <a href="#这是什么">是什么</a> ·
   <a href="#快速开始">快速开始</a> ·
   <a href="#八站详解">八站</a> ·
   <a href="#核心方法知识地形图">方法</a> ·
