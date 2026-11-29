@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>learn-anything · 把陌生领域学到「能讲、能用、能带走」</title>
+<meta name="description" content="一个 8 站的 Agent Skill：先画知识地形图，再建直觉、摸机制、串因果、落回人话，最后做费曼检验并挑下一扇门。">
+<meta property="og:title" content="learn-anything">
+<meta property="og:description" content="把任何陌生领域，学到「能讲、能用、能带走」。">
+<meta property="og:image" content="assets/banner.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧭</text></svg>">
+<style>
+  :root{
+    --bg:#070b10; --panel:#0d141b; --panel2:#111b25;
+    --text:#eef3f6; --muted:#93a3ae; --line:rgba(255,255,255,.10);
+    --blue:#58c4dd; --yellow:#f4d345; --green:#4ec9a5; --violet:#b39dfb;
+    --serif:"Songti SC","Noto Serif SC",STSong,Georgia,serif;
+    --sans:"PingFang SC","Noto Sans SC","Microsoft YaHei",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+    --mono:"SFMono-Regular","SF Mono",Menlo,Consolas,monospace;
+    --max:1080px;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth;scroll-padding-top:76px}
+  body{
+    margin:0;color:var(--text);font:16px/1.75 var(--sans);
+    background:
+      radial-gradient(1000px 560px at 76% -12%, rgba(37,79,100,.42), transparent 62%),
+      radial-gradient(760px 520px at 4% 26%, rgba(78,201,165,.06), transparent 62%),
+      var(--bg);
+    -webkit-font-smoothing:antialiased;
+  }
+  a{color:inherit}
+  .wrap{max-width:var(--max);margin:0 auto;padding:0 22px}
+
+  /* nav */
+  nav{
+    position:sticky;top:0;z-index:20;backdrop-filter:blur(14px);
+    background:rgba(7,11,16,.72);border-bottom:1px solid var(--line);
+  }
+  nav .wrap{display:flex;align-items:center;gap:18px;height:62px}
+  nav .brand{font-weight:700;letter-spacing:.01em;text-decoration:none}
+  nav .brand span{color:var(--blue)}
+  nav .links{display:flex;gap:18px;margin-left:auto;font-size:14px}
+  nav .links a{color:var(--muted);text-decoration:none}
+  nav .links a:hover{color:var(--text)}
+  nav .gh{
+    font-size:13.5px;text-decoration:none;border:1px solid var(--line);
+    padding:7px 14px;border-radius:999px;color:var(--text)
+  }
+  nav .gh:hover{border-color:var(--blue);color:var(--blue)}
+  @media(max-width:720px){nav .links{display:none}}
+
+  /* hero */
+  header{position:relative;padding:84px 0 56px;overflow:hidden}
+  header::before{
+    content:"";position:absolute;inset:0;pointer-events:none;
+    background-image:linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px),
+                     linear-gradient(90deg,rgba(255,255,255,.035) 1px,transparent 1px);
+    background-size:64px 64px;
+    mask-image:radial-gradient(700px 420px at 50% 0%,#000,transparent);
+  }
+  .eyebrow{
+    position:relative;font-size:12.5px;letter-spacing:.3em;color:var(--blue);margin:0 0 20px
+  }
+  h1{
+    position:relative;font-family:var(--serif);font-weight:700;
+    font-size:clamp(40px,7vw,76px);line-height:1.06;letter-spacing:-.025em;margin:0 0 18px;
+    background:linear-gradient(100deg,#eef3f6 34%,#a8dcea 68%,#58c4dd);
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+  }
+  .lede{position:relative;font-size:clamp(17px,2.2vw,21px);color:#a8b7c1;max-width:46em;margin:0 0 10px}
+  .lede b{color:var(--yellow);font-weight:600}
+  .sub{position:relative;color:var(--muted);font-size:15px;max-width:44em;margin:0 0 30px}
+  .cta{position:relative;display:flex;gap:12px;flex-wrap:wrap}
+  .btn{
+    display:inline-flex;align-items:center;gap:8px;text-decoration:none;
+    padding:12px 22px;border-radius:999px;font-size:14.5px;font-weight:600;
+    border:1px solid var(--line);background:var(--panel2);transition:.18s
+  }
+  .btn:hover{border-color:var(--blue);color:var(--blue);transform:translateY(-1px)}
+  .btn.primary{background:var(--text);color:#0a1016;border-color:var(--text)}
+  .btn.primary:hover{opacity:.9;color:#0a1016}
+
+  /* metro */
+  .metro{position:relative;margin:56px 0 0}
+  .metro-line{position:absolute;left:6%;right:6%;top:9px;height:2px;
+    background:linear-gradient(90deg,rgba(88,196,221,.25),rgba(88,196,221,.85) 42%,rgba(244,211,69,.9) 62%,rgba(78,201,165,.5));}
+  .stops{position:relative;display:grid;grid-template-columns:repeat(8,1fr);gap:4px}
+  .stop{text-align:center;font-size:13px}
+  .stop i{display:block;width:9px;height:9px;border-radius:50%;margin:6px auto 12px;
+    background:var(--bg);border:2px solid var(--blue)}
+  .stop:nth-child(2) i{border-color:var(--yellow);box-shadow:0 0 0 5px rgba(244,211,69,.12)}
+  .stop:nth-child(8) i{border-color:var(--green)}
+  .stop em{font-style:normal;display:block;font-size:10.5px;color:#5f7079;letter-spacing:.1em}
+  @media(max-width:720px){.stop{font-size:11px}.stop em{display:none}}
+
+  /* sections */
+  section{padding:64px 0;border-top:1px solid var(--line)}
+  h2{font-family:var(--serif);font-size:clamp(24px,3.4vw,34px);margin:0 0 8px;letter-spacing:-.01em}
+  .kh{color:var(--muted);font-size:15px;margin:0 0 34px;max-width:48em}
+
+  .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+  @media(max-width:820px){.cards{grid-template-columns:1fr}}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:22px 24px}
+  .card h3{margin:0 0 8px;font-size:16px}
+  .card p{margin:0;color:var(--muted);font-size:14.5px;line-height:1.7}
+  .card .fix{margin-top:12px;font-size:13px;color:var(--blue)}
+
+  .grid8{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+  @media(max-width:820px){.grid8{grid-template-columns:1fr}}
+  .station{
+    display:grid;grid-template-columns:38px 1fr;gap:14px;
+    background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px 20px
+  }
+  .station .no{
+    font-family:var(--mono);font-size:12px;color:var(--muted);
+    border:1px solid var(--line);border-radius:999px;height:26px;display:grid;place-items:center;margin-top:2px
+  }
+  .station h3{margin:0 0 4px;font-size:15.5px}
+  .station p{margin:0;color:var(--muted);font-size:13.8px;line-height:1.65}
+
+  .shot{
+    border:1px solid var(--line);border-radius:18px;overflow:hidden;background:var(--panel);
+    box-shadow:0 30px 80px rgba(0,0,0,.5)
+  }
+  .shot img{display:block;width:100%;height:auto}
+  .cap{color:var(--muted);font-size:13px;text-align:center;margin:14px 0 0}
+
+  .term{
+    background:#0a1117;border:1px solid var(--line);border-radius:14px;padding:18px 20px;
+    font-family:var(--mono);font-size:13.5px;line-height:1.9;overflow-x:auto
+  }
+  .term .c{color:#5f7079}
+  .term .k{color:var(--green)}
+  .copy{
+    float:right;font:inherit;font-size:12px;font-family:var(--sans);
+    background:var(--panel2);border:1px solid var(--line);color:var(--muted);
+    border-radius:8px;padding:4px 10px;cursor:pointer;margin-bottom:6px
+  }
+  .copy:hover{border-color:var(--blue);color:var(--blue)}
+
+  table{width:100%;border-collapse:collapse;font-size:14.5px}
+  th,td{text-align:left;padding:11px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+  th{color:var(--muted);font-weight:500;font-size:13px}
+  td b{font-weight:600}
+  .seq{color:var(--yellow)}
+
+  .limits{color:var(--muted);font-size:14.5px;padding-left:20px;margin:0}
+  .limits li{margin:8px 0}
+
+  footer{border-top:1px solid var(--line);padding:36px 0 60px;color:#5f7079;font-size:13.5px}
+  footer .wrap{display:flex;gap:16px;flex-wrap:wrap;justify-content:space-between}
+  footer a{color:var(--muted);text-decoration:none}
+  footer a:hover{color:var(--blue)}
+
+  @media (prefers-reduced-motion:reduce){
+    html{scroll-behavior:auto}
+    *{transition:none!important;animation:none!important}
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="wrap">
+    <a class="brand" href="#top">learn<span>-</span>anything</a>
+    <div class="links">
+      <a href="#why">为什么</a>
+      <a href="#stations">八站</a>
+      <a href="#demo">产物</a>
+      <a href="#start">快速开始</a>
+      <a href="#diff">与原文</a>
+    </div>
+    <a class="gh" href="https://github.com/wenke-mind/learn-anything">GitHub ↗</a>
+  </div>
+</nav>
+
+<header id="top">
+  <div class="wrap">
+    <p class="eyebrow">DEEPSEEK HARNESS SKILL · 8 STATIONS · 0 DEPENDENCIES</p>
+    <h1>learn-anything</h1>
+    <p class="lede">把任何陌生领域，学到<b>「能讲、能用、能带走」</b>。</p>
+    <p class="sub">
+      一个 8 站的 Skill：先画知识地形图定位自己，再建直觉、摸机制、串因果、落回人话，
+      最后用三道题检验你是否真的懂了，并亲手挑下一扇门。
+    </p>
+    <div class="cta">
+      <a class="btn primary" href="#start">快速开始</a>
+      <a class="btn" href="https://github.com/wenke-mind/learn-anything">查看源码</a>
+    </div>
+
+    <div class="metro" aria-hidden="true">
+      <div class="metro-line"></div>
+      <div class="stops">
+        <div class="stop"><i></i>立项<em>ANCHOR</em></div>
+        <div class="stop"><i></i>地形<em>TERRAIN</em></div>
+        <div class="stop"><i></i>直觉<em>INTUITION</em></div>
+        <div class="stop"><i></i>机制<em>MECHANISM</em></div>
+        <div class="stop"><i></i>因果<em>CAUSALITY</em></div>
+        <div class="stop"><i></i>人话<em>PLAIN</em></div>
+        <div class="stop"><i></i>检验<em>TEST</em></div>
+        <div class="stop"><i></i>出发<em>EXPAND</em></div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<section id="why">
+  <div class="wrap">
+    <h2>收藏了 17 篇教程，还是打不开局面</h2>
+    <p class="kh">不是资料不够。是三个具体的卡点，传统做法在这三处都是空着的：教程假设你知道该学什么，视频假设你会总结，笔记软件假设你会回去看。</p>
+    <div class="cards">
+      <div class="card">
+        <h3>提不出问题</h3>
+        <p>“我对 X 完全没概念”——连自己不懂什么都不知道，自然也问不出有价值的问题。</p>
+        <div class="fix">→ 第 1 站：知识树长出问题银行 Q1–Q6</div>
+      </div>
+      <div class="card">
+        <h3>说不太出来</h3>
+        <p>看的时候都懂，一合上书就哑。流畅感被误当成了理解。</p>
+        <div class="fix">→ 第 3 站亲手拨一次；第 6 站闭卷三题</div>
+      </div>
+      <div class="card">
+        <h3>三天就忘</h3>
+        <p>当时懂了，回头全散，文件散落各处，换台电脑直接归零。</p>
+        <div class="fix">→ 第 7 站复习排期 + 下一扇门</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="stations">
+  <div class="wrap">
+    <h2>八站</h2>
+    <p class="kh">一轮只推一站。每站收尾一道关卡，必须你自己用自己的话说；不过关就退回去重讲，不许硬推进。</p>
+    <div class="grid8">
+      <div class="station"><span class="no">00</span><div><h3>立项 · 先写“不学什么”</h3><p>定目的、退出标准、当前先验，以及明确不学的三件事。没有最后一条，陌生领域会像沼泽。</p></div></div>
+      <div class="station"><span class="no">01</span><div><h3>地形 · 知识地形图</h3><p>递归拆依赖，只画“依赖”一种边，分 L1/L2/L3 三层，标出“你在这”和最短路径，长出问题银行。</p></div></div>
+      <div class="station"><span class="no">02</span><div><h3>直觉 · 两分钟动画</h3><p>克制的 2D 演变、分幕字幕、可拖可跳。拒绝 3D 粒子与公式瀑布——那是炫技，不是讲解。</p></div></div>
+      <div class="station"><span class="no">03</span><div><h3>机制 · 亲手拨一次</h3><p>三关小游戏：拖滑块、点按钮，立刻看到结果变化。关与关之间有依赖，答错不惩罚。</p></div></div>
+      <div class="station"><span class="no">04</span><div><h3>因果 · 它怎么走到今天</h3><p>可动时间线，每个节点标可信度，至少留一个分叉点和一条反事实：“没有 A，会不会有 B”。</p></div></div>
+      <div class="station"><span class="no">05</span><div><h3>人话 · 落回人话</h3><p>每句直白、每段不超过 6 句。必须给出 30 秒口头版，以及对你最关心的现实问题的直接回答。</p></div></div>
+      <div class="station"><span class="no">06</span><div><h3>检验 · 关掉导航走一遍</h3><p>预测 / 反例 / 迁移三题，0–4 级判分。错题回填到地图节点——地图从此也是“我的薄弱区”。</p></div></div>
+      <div class="station"><span class="no">07</span><div><h3>出发 · 挑下一扇门</h3><p>记忆宫殿 + D1/D3/D7 复习。最后选一扇门，它就是下一轮的第 0 站主题。</p></div></div>
+    </div>
+  </div>
+</section>
+
+<section id="demo">
+  <div class="wrap">
+    <h2>它产出什么</h2>
+    <p class="kh">不是聊天记录。是五份可以双击打开、断网也能用的单文件 HTML——它们回答的是同一组问题，不是五个各说各话的漂亮网页。</p>
+    <div class="shot"><img src="assets/demo.gif" alt="八站产物：知识地图 / 动画 / 小游戏 / 时间线 / 记忆宫殿"></div>
+    <p class="cap">知识地图 → 动画 → 小游戏 → 时间线 → 记忆宫殿（示例主题：爬虫 JS 逆向）</p>
+  </div>
+</section>
+
+<section id="start">
+  <div class="wrap">
+    <h2>快速开始</h2>
+    <p class="kh">需要一个能读写文件、能提问的 Agent。没有 DSH 也没关系——<code>SKILL.md</code> 是纯 Markdown，丢给任何模型都能跑。</p>
+    <button class="copy" id="copy">复制</button>
+    <div class="term" id="cmd"><span class="c"># 1. 安装</span>
+git clone https://github.com/wenke-mind/learn-anything.git
+cp -R learn-anything ~/.dsh/skills/
+
+<span class="c"># 2. 然后新开一个对话，说一句</span>
+<span class="k">我想搞懂 X</span></div>
+    <p class="cap" style="text-align:left;margin-top:16px">
+      它会先问你三件事：拿来干什么 / 什么底子 / 给多少时间，然后按 S / M / L 三条路线裁剪，
+      20 分钟只跑 4 站，愿意分几次跑完才走全八站。
+    </p>
+  </div>
+</section>
+
+<section id="diff">
+  <div class="wrap">
+    <h2>和原文五步的差别</h2>
+    <p class="kh">方法原型是「用 5 个提示词快速读懂陌生领域」。它是一条输出驱动的流水线，假设你已经知道自己不懂什么、该问什么——零基础的人做不到这一点。</p>
+    <table>
+      <thead><tr><th>原文</th><th>这里</th><th>性质</th></tr></thead>
+      <tbody>
+        <tr><td>—</td><td><b>第 0 站 立项</b>：先写“不学什么”</td><td class="seq">新增</td></tr>
+        <tr><td>—</td><td><b>第 1 站 地形</b>：知识树 → 问题银行</td><td class="seq">新增 · 地基</td></tr>
+        <tr><td>动画 / 小游戏 / 流程图 / 人话笔记</td><td>第 2–5 站，保留并加约束与验收</td><td>保留</td></tr>
+        <tr><td>—</td><td><b>第 6 站 检验</b>：预测 / 反例 / 迁移</td><td class="seq">新增</td></tr>
+        <tr><td>记忆宫殿</td><td>第 7 站：从“存起来”到“记得住 + 有下一站”</td><td>扩写</td></tr>
+      </tbody>
+    </table>
+    <p class="cap" style="text-align:left;margin-top:18px">
+      三处改写比新增更重要：每件产物认领一个 Q#；加一层事实审计（可信度五级 + 最强反方）；把“归档”换成“复习 + 出发”。
+    </p>
+  </div>
+</section>
+
+<section id="limits">
+  <div class="wrap">
+    <h2>它不适合什么</h2>
+    <p class="kh">边界说清楚，比吹嘘有用。</p>
+    <ul class="limits">
+      <li><b>真的很重。</b>八站全跑要几小时。所以有裁剪表，但知识树在任何路线下都不删。</li>
+      <li><b>树会歪，而且歪得很自信。</b>所以要拿 2–3 份真实课程大纲校准，省掉这步会得到一棵漂亮但错的树。</li>
+      <li><b>它防不了幻觉，只能拦住一部分。</b>AI 生成的东西一旦做成动画，说服力会翻倍——所以每条断言都要标级别。</li>
+      <li><b>它依赖你愿意被为难。</b>关卡答不上来就退回去重讲，这个过程不舒服。</li>
+      <li><b>不适合</b>：只要一个事实答案的；纯执行任务；已经很熟的领域。</li>
+    </ul>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <span>MIT License · 方法原型 <a href="https://aihot.news/items/kdrfbyltcdbsi7rix7s8tvb7p">卡尔的AI沃茨</a></span>
+    <span><a href="https://github.com/wenke-mind/learn-anything">GitHub</a> · <a href="https://github.com/wenke-mind/learn-anything/issues">Issues</a></span>
+  </div>
+</footer>
+
+<script>
+(function(){
+  var btn = document.getElementById('copy');
+  var cmd = document.getElementById('cmd');
+  if (!btn || !cmd) return;
+  btn.addEventListener('click', function(){
+    var text = cmd.innerText;
+    function done(ok){ btn.textContent = ok ? '已复制' : '请手动选中复制'; setTimeout(function(){ btn.textContent = '复制'; }, 1600); }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function(){ done(true); }, function(){ done(false); });
+    } else { done(false); }
+  });
+})();
+</script>
+</body>
+</html>

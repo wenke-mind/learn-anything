@@ -1,5 +1,5 @@
 <div align="center">
-  <img src="assets/banner.png" alt="learn-anything" width="100%">
+  <img src="docs/assets/banner.png" alt="learn-anything" width="100%">
 </div>
 
 <h1 align="center">learn-anything</h1>
@@ -43,7 +43,7 @@
 > 一句话：把「我对这个领域完全没概念」，变成「我能讲 30 秒、能押一个预测、能说出下一步去哪」。
 
 <p align="center">
-  <img src="assets/demo.gif" alt="八站产物：知识地图 / 动画 / 小游戏 / 时间线 / 记忆宫殿" width="100%">
+  <img src="docs/assets/demo.gif" alt="八站产物：知识地图 / 动画 / 小游戏 / 时间线 / 记忆宫殿" width="100%">
 </p>
 
 <sub>上面循环的五个页面，是这套流程真实跑出来的产物（示例主题：爬虫 JS 逆向）。全部单文件、零外链、离线可开。</sub>
@@ -291,9 +291,10 @@ learn-anything/
 │   ├── retention-expansion.md    # 记忆宫殿、间隔复习、三扇门
 │   └── worked-example.md         # 两个跑完的实例（黎曼猜想 / 基金）
 ├── assets/
-│   ├── banner.png
-│   ├── demo.gif
 │   └── artifact-shell.html       # 产物骨架：两套配色、面包屑、无障碍
+├── docs/
+│   ├── index.html                # 落地页（GitHub Pages）
+│   └── assets/                   # banner.png · demo.gif
 └── scripts/lint_artifact.py
 ```
 
